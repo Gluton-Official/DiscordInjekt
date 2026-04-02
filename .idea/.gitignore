@@ -1,0 +1,5 @@
+/shelf/
+/*.xml
+!/gradle.xml
+!/misc.xml
+!/vcs.xml
