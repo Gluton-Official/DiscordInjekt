@@ -2,7 +2,6 @@ package asar
 
 import java.io.DataInputStream
 import java.io.Reader
-import java.nio.file.Files.lines
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
