@@ -7,10 +7,11 @@ import java.nio.ByteOrder
 import kotlin.text.toHexString
 
 class Pickle private constructor(val payload: ByteArray) {
-    private var dataStream: DataInputStream = DataInputStream(payload.inputStream())
+    private var dataStream = DataInputStream(payload.inputStream())
 
     @Suppress("CheckedExceptionsKotlin")
     fun readInt(): Int = dataStream.readIntLE()
+
     fun readString(): String = readInt().let { stringLength ->
         @Suppress("CheckedExceptionsKotlin")
         dataStream.readNBytes(stringLength).decodeToString()
@@ -47,22 +48,26 @@ class Pickle private constructor(val payload: ByteArray) {
             val payloadSize = dataInputStream.readIntLE()
             check(payloadSize % 4 == 0) { "Payload size must be a multiple of 4" }
             val payload = dataInputStream.readNBytes(payloadSize)
-            val lastNonNullIndex = payload.size - payload.reversed().indexOfFirst { it != 0.toByte() }
-            return buildPickle {
-                writeBytes(payload.sliceArray(0..lastNonNullIndex))
-            }
+            return buildPickle { writeBytes(payload) }
         }
     }
 
     class Builder {
-        private val byteStream: ByteArrayOutputStream = ByteArrayOutputStream()
+        private val byteStream = ByteArrayOutputStream()
 
         fun writeBytes(bytes: ByteArray) {
             byteStream.writeBytes(bytes)
         }
+
         fun writeInt(int: Int) {
-            writeBytes(ByteBuffer.allocate(Int.SIZE_BYTES).order(ByteOrder.LITTLE_ENDIAN).putInt(int).array())
+            val intBytes = ByteBuffer
+                .allocate(Int.SIZE_BYTES)
+                .order(ByteOrder.LITTLE_ENDIAN)
+                .putInt(int)
+                .array()
+            writeBytes(intBytes)
         }
+
         fun writeString(string: String) {
             writeInt(string.length)
             @Suppress("CheckedExceptionsKotlin")
