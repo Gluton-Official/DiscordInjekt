@@ -1,10 +1,12 @@
 plugins {
+    application
     kotlin("jvm") version "2.3.10"
     kotlin("plugin.serialization") version "2.3.10"
     id("org.gradlewebtools.minify") version "2.1.1"
+    id("com.gradleup.shadow") version "9.4.1"
 }
 
-group = "dev.gluton.discordinjekt"
+application.mainClass = "MainKt"
 version = "0.0.1"
 
 repositories {
@@ -23,12 +25,53 @@ kotlin {
     jvmToolchain(21)
 }
 
-tasks.test {
-    useJUnitPlatform()
-}
+tasks {
+    processResources {
+        dependsOn("jsMinify")
+    }
 
-tasks.named("processResources") {
-    dependsOn("jsMinify")
+    jar {
+        enabled = false
+    }
+
+    startScripts {
+        enabled = false
+    }
+
+    shadowJar {
+        archiveClassifier = ""
+        manifest {
+            attributes["Main-Class"] = application.mainClass
+        }
+    }
+
+    startShadowScripts {
+        dependsOn(shadowJar)
+    }
+
+    distTar {
+        dependsOn(shadowJar)
+    }
+
+    installShadowDist {
+        dependsOn(shadowJar)
+    }
+
+    distZip {
+        dependsOn(shadowJar)
+    }
+
+    assemble {
+        dependsOn(shadowJar)
+    }
+
+    build {
+        dependsOn(installShadowDist)
+    }
+
+    test {
+        useJUnitPlatform()
+    }
 }
 
 minification {
